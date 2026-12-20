@@ -1,150 +1,18 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { Badge, Button, Card, Container } from '#lib/components/index.ts';
-	import {
-		countUp,
-		gsap,
-		prefersReducedMotion,
-		reveal,
-		revealChildren
-	} from '#lib/animations/index.ts';
-	import { Icon, type IconName } from '#lib/icons/index.ts';
-	import { config } from '#lib/config/env.ts';
-	import { auth } from '#lib/stores/index.ts';
-
-	let hero = $state<HTMLElement>();
-
-	// GSAP: orchestrated hero entrance + floating blob.
-	onMount(() => {
-		if (!hero || prefersReducedMotion()) return;
-		const ctx = gsap.context(() => {
-			gsap
-				.timeline({ defaults: { ease: 'power3.out' } })
-				.from('[data-hero]', { y: 32, opacity: 0, duration: 0.8, stagger: 0.12 });
-			gsap.to('[data-blob]', {
-				y: -18,
-				duration: 3,
-				ease: 'sine.inOut',
-				yoyo: true,
-				repeat: -1,
-				stagger: 0.6
-			});
-		}, hero);
-		return () => ctx.revert();
-	});
-
-	const features: { icon: IconName; title: string; text: string }[] = [
-		{
-			icon: 'flash',
-			title: 'SvelteKit + Svelte 5',
-			text: 'Runes, snippets and file-based routing, configured as a static SPA.'
-		},
-		{
-			icon: 'palette',
-			title: 'Tailwind CSS v4',
-			text: 'Design tokens, class-based dark mode and a custom component kit.'
-		},
-		{
-			icon: 'lock',
-			title: 'JWT Access & Refresh',
-			text: 'Short-lived Bearer JWTs paired with rotated httpOnly refresh cookies and reuse detection.'
-		},
-		{
-			icon: 'database',
-			title: 'Prisma ORM + PostgreSQL',
-			text: 'Type-safe schema, migrations, seeding and transactions backed by PostgreSQL.'
-		},
-		{
-			icon: 'globe',
-			title: 'Express + TypeScript API',
-			text: 'Zod request validation, Helmet, CORS, rate limiting and centralized error handling.'
-		},
-		{
-			icon: 'play',
-			title: 'GSAP, Motion, Lenis & Iconoir',
-			text: 'Timelines, scroll-reveal actions, smooth scrolling and 1,300+ Iconoir icons.'
-		}
-	];
-
-	const stats = [
-		{ value: 28, label: 'UI components' },
-		{ value: 1300, label: 'Iconoir icons' },
-		{ value: 100, label: 'TypeScript end-to-end, %' }
-	];
+ import { Button, Container, Badge } from '#lib/components/index.ts';
+ const packages=[
+  {name:'Akad Suci', price:'Rp 3.500.000', desc:'Rias dan busana untuk momen akad yang khidmat.', features:['Makeup akad','Hijab styling','Touch up 3 jam']},
+  {name:'Sang Pengantin', price:'Rp 7.500.000', desc:'Paket lengkap untuk akad dan resepsi dalam satu hari.', features:['Makeup akad & resepsi','2 look busana','Touch up seharian'], featured:true},
+  {name:'Wedding Signature', price:'Rp 12.500.000', desc:'Pendampingan premium untuk pernikahan yang tak terlupakan.', features:['Makeup 2 hari','3 look busana','Team touch up & family']}
+ ];
+ const services=[{icon:'✦',title:'Bridal Makeup',text:'Rias pengantin yang menonjolkan kecantikan alami dan tetap nyaman sepanjang acara.'},{icon:'◇',title:'Wedding Organizer',text:'Koordinasi detail acara dari persiapan hingga selesai, dengan tim yang tenang dan sigap.'},{icon:'♡',title:'Family & Guest',text:'Layanan makeup untuk ibu, bridesmaid, dan keluarga inti agar semua tampil harmonis.'}];
+ const testimonials=[{quote:'Hasil makeup-nya halus dan tahan sampai malam. Tim Yayah juga sangat membantu dari awal.',name:'Rani & Fajar',meta:'Subang · 2025'},{quote:'Komunikasinya mudah, jadwal rapi, dan kami bisa menikmati hari pernikahan tanpa khawatir.',name:'Nisa & Dimas',meta:'Purwakarta · 2025'}];
+ const wa='https://wa.me/6281234567890?text=Halo%20Yayah%20Make%20Up%2C%20saya%20ingin%20konsultasi%20wedding.';
 </script>
-
-<svelte:head>
-	<title>{config.appName}</title>
-</svelte:head>
-
-<section bind:this={hero} class="relative overflow-hidden">
-	<div
-		data-blob
-		class="absolute -top-24 left-1/4 -z-10 size-96 rounded-full bg-primary/20 blur-3xl"
-	></div>
-	<div
-		data-blob
-		class="absolute top-32 right-1/4 -z-10 size-72 rounded-full bg-info/20 blur-3xl"
-	></div>
-
-	<Container class="py-24 text-center sm:py-32">
-		<div data-hero class="mb-6 flex justify-center">
-			<Badge variant="primary"><Icon name="rocket" size={14} /> Fullstack boilerplate</Badge>
-		</div>
-		<h1
-			data-hero
-			class="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-6xl"
-		>
-			Ship your next Svelte + Express app <span class="text-primary">faster</span>
-		</h1>
-		<p data-hero class="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted">
-			Svelte 5, SvelteKit, Tailwind CSS and TypeScript connected to a Node.js + Express backend with
-			JWT access &amp; refresh tokens, Prisma ORM and PostgreSQL.
-		</p>
-		<div data-hero class="mt-10 flex flex-wrap justify-center gap-3">
-			<Button href="/api-demo" size="lg" icon="database" iconRight="arrow-right">
-				Try PostgreSQL &amp; API demo
-			</Button>
-			{#if !auth.isAuthenticated}
-				<Button href="/login" size="lg" variant="outline" icon="log-in">Sign in</Button>
-			{/if}
-			<Button href="/components" size="lg" variant="ghost" icon="app-window">
-				Browse components
-			</Button>
-			<Button href="/docs" size="lg" variant="ghost" icon="terminal">Read docs</Button>
-		</div>
-	</Container>
-</section>
-
-<Container class="mt-4">
-	<dl class="grid grid-cols-1 gap-4 sm:grid-cols-3" use:revealChildren>
-		{#each stats as stat (stat.label)}
-			<Card class="text-center">
-				<dt class="order-2 text-sm text-muted">{stat.label}</dt>
-				<dd class="mt-1 text-4xl font-bold tracking-tight tabular-nums">
-					<span use:countUp={stat.value}>0</span>
-				</dd>
-			</Card>
-		{/each}
-	</dl>
-</Container>
-
-<Container class="mt-24">
-	<div class="mb-10 text-center" use:reveal>
-		<h2 class="text-3xl font-bold tracking-tight">Everything included</h2>
-		<p class="mt-2 text-muted">Frontend UI, auth flow and PostgreSQL backend wired together.</p>
-	</div>
-	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" use:revealChildren={{ stagger: 0.07 }}>
-		{#each features as f (f.title)}
-			<Card interactive>
-				<span
-					class="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/12 text-primary"
-				>
-					<Icon name={f.icon} size={22} />
-				</span>
-				<h3 class="font-semibold">{f.title}</h3>
-				<p class="mt-1 text-sm text-muted">{f.text}</p>
-			</Card>
-		{/each}
-	</div>
-</Container>
+<svelte:head><title>Yayah Make Up | Wedding Organizer Subang</title><meta name="description" content="Makeup pengantin dan wedding organizer untuk Subang, Purwakarta, dan Karawang." /></svelte:head>
+<section class="relative overflow-hidden bg-[#0b0b0b] text-[#faf7f0]"><div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(201,162,39,.22),transparent_34%),linear-gradient(115deg,#0b0b0b_25%,#1d1a16_100%)]"></div><Container size="xl" class="relative grid min-h-[680px] items-center gap-12 py-24 lg:grid-cols-[1.05fr_.95fr]"><div><p class="mb-6 text-xs font-semibold uppercase tracking-[.32em] text-[#e7c96a]">Wedding organizer · Makeup Subang</p><h1 class="font-display max-w-3xl text-6xl leading-[.92] font-semibold sm:text-8xl">Momen indah,<br /><span class="text-[#c9a227]">dirias dengan rasa.</span></h1><p class="mt-8 max-w-xl text-lg leading-8 text-[#cfc7b8]">Makeup pengantin dan pendampingan wedding organizer yang hangat, rapi, dan personal untuk hari yang akan selalu Anda ingat.</p><div class="mt-10 flex flex-wrap gap-3"><Button href="/inquiry" size="lg">Mulai konsultasi</Button><a href={wa} target="_blank" rel="noreferrer" class="inline-flex h-12 items-center rounded-lg border border-[#c9a227]/50 px-6 text-base font-medium text-[#f2e6c8] transition hover:bg-[#c9a227]/15">WhatsApp kami</a></div><div class="mt-12 flex gap-10 border-t border-[#c9a227]/25 pt-6 text-sm text-[#cfc7b8]"><div><p class="font-display text-3xl text-[#e7c96a]">10+</p><p>Tahun pengalaman</p></div><div><p class="font-display text-3xl text-[#e7c96a]">3</p><p>Kota layanan</p></div><div><p class="font-display text-3xl text-[#e7c96a]">500+</p><p>Hari bahagia</p></div></div></div><div class="relative mx-auto w-full max-w-md"><div class="aspect-[4/5] rounded-[2rem] border border-[#c9a227]/40 bg-[linear-gradient(145deg,#3b3020,#171513_55%,#0b0b0b)] p-3 shadow-2xl shadow-black/50"><div class="flex h-full items-end rounded-[1.5rem] border border-[#e7c96a]/20 bg-[radial-gradient(circle_at_50%_25%,rgba(231,201,106,.28),transparent_24%),linear-gradient(160deg,rgba(250,247,240,.08),transparent_40%)] p-8"><div><p class="font-display text-6xl leading-none text-[#e7c96a]">Yayah</p><p class="mt-3 text-xs uppercase tracking-[.4em] text-[#f2e6c8]">Make Up</p><div class="mt-8 h-px w-32 bg-[#c9a227]"></div><p class="mt-4 text-sm text-[#cfc7b8]">Make every moment<br />feel like your forever.</p></div></div></div><div class="absolute -bottom-6 -left-6 rounded-xl border border-[#c9a227]/35 bg-[#171513] px-5 py-4 shadow-xl"><p class="text-xs uppercase tracking-[.2em] text-[#cfc7b8]">Available for</p><p class="mt-1 font-display text-2xl text-[#e7c96a]">Subang · PWK · KRW</p></div></div></Container></section>
+<section id="layanan" class="py-24"><Container size="xl"><div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr]"><div><p class="text-xs font-semibold uppercase tracking-[.25em] text-primary">Layanan kami</p><h2 class="font-display mt-3 text-5xl font-semibold leading-none sm:text-6xl">Rapi di setiap detail.</h2><p class="mt-5 max-w-md leading-7 text-muted">Dari look pertama hingga koordinasi hari H, kami hadir untuk membuat Anda merasa percaya diri dan tenang.</p></div><div class="grid gap-4 sm:grid-cols-3">{#each services as service}<article class="rounded-2xl border border-primary/20 bg-surface p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl"><span class="font-display text-4xl text-primary">{service.icon}</span><h3 class="mt-7 text-lg font-semibold">{service.title}</h3><p class="mt-3 text-sm leading-6 text-muted">{service.text}</p></article>{/each}</div></div></Container></section>
+<section id="paket" class="bg-[#0b0b0b] py-24 text-[#faf7f0]"><Container size="xl"><div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end"><div><p class="text-xs font-semibold uppercase tracking-[.25em] text-[#e7c96a]">Paket pilihan</p><h2 class="font-display mt-3 text-5xl font-semibold">Untuk hari yang berarti.</h2></div><p class="max-w-sm text-sm leading-6 text-[#cfc7b8]">Harga transparan untuk membantu Anda merencanakan dengan nyaman. Konsultasi tetap kami buka untuk kebutuhan khusus.</p></div><div class="mt-12 grid gap-5 lg:grid-cols-3">{#each packages as item}<article class={`relative rounded-2xl border p-7 ${item.featured?'border-[#e7c96a] bg-[#1d1a16] shadow-2xl shadow-[#c9a227]/10':'border-[#c9a227]/25 bg-[#121212]'}`}>{#if item.featured}<Badge variant="primary" class="absolute -top-3 right-5">Paling dipilih</Badge>{/if}<p class="text-xs uppercase tracking-[.2em] text-[#cfc7b8]">Yayah Make Up</p><h3 class="font-display mt-5 text-4xl text-[#f2e6c8]">{item.name}</h3><p class="mt-3 min-h-12 text-sm leading-6 text-[#cfc7b8]">{item.desc}</p><p class="mt-7 text-3xl font-semibold text-[#e7c96a]">{item.price}</p><ul class="mt-7 space-y-3 border-t border-[#c9a227]/20 pt-6 text-sm text-[#cfc7b8]">{#each item.features as feature}<li class="flex gap-2"><span class="text-[#e7c96a]">✓</span>{feature}</li>{/each}</ul><Button href="/inquiry" variant={item.featured?'primary':'outline'} class="mt-8 w-full">Pilih paket</Button></article>{/each}</div></Container></section>
+<section id="portofolio" class="py-24"><Container size="xl"><div class="flex items-end justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-[.25em] text-primary">Portofolio</p><h2 class="font-display mt-3 text-5xl font-semibold">Soft, timeless, you.</h2></div><span class="hidden text-sm text-muted sm:block">Subang · Purwakarta · Karawang</span></div><div class="mt-10 grid gap-4 sm:grid-cols-3"><div class="aspect-[4/5] rounded-2xl bg-[linear-gradient(145deg,#ead9bb,#8b6e4e_45%,#211b17)] p-5"><span class="text-xs uppercase tracking-[.2em] text-white/70">Bridal look</span></div><div class="aspect-[4/5] rounded-2xl bg-[linear-gradient(145deg,#30251f,#b89568_50%,#e9d7c0)] p-5"><span class="text-xs uppercase tracking-[.2em] text-white/70">Golden hour</span></div><div class="aspect-[4/5] rounded-2xl bg-[linear-gradient(145deg,#efe0c9,#bd8f77_45%,#3a2427)] p-5"><span class="text-xs uppercase tracking-[.2em] text-white/70">Classic bride</span></div></div><p class="mt-4 text-xs text-muted">Placeholder visual siap diganti dengan foto portofolio asli.</p></Container></section>
+<section class="bg-surface-muted py-24"><Container size="xl"><div class="grid gap-10 lg:grid-cols-[.75fr_1.25fr]"><div><p class="text-xs font-semibold uppercase tracking-[.25em] text-primary">Cerita pelanggan</p><h2 class="font-display mt-3 text-5xl font-semibold">Hari Anda,<br />dengan tenang.</h2></div><div class="grid gap-4 sm:grid-cols-2">{#each testimonials as item}<blockquote class="rounded-2xl border border-primary/15 bg-surface p-7"><p class="font-display text-2xl leading-tight">“{item.quote}”</p><footer class="mt-8 text-sm"><strong>{item.name}</strong><span class="ml-2 text-muted">{item.meta}</span></footer></blockquote>{/each}</div></div></Container></section>
+<section class="bg-[#c9a227] py-16 text-[#0b0b0b]"><Container size="md" class="text-center"><p class="text-xs font-semibold uppercase tracking-[.25em]">Ready when you are</p><h2 class="font-display mt-3 text-5xl font-semibold">Mari wujudkan hari impian.</h2><p class="mx-auto mt-4 max-w-lg text-sm leading-6 text-[#0b0b0b]/70">Ceritakan tanggal dan kebutuhan Anda. Tim Yayah akan menghubungi untuk konsultasi personal.</p><Button href="/inquiry" variant="secondary" size="lg" class="mt-8">Kirim inquiry</Button></Container></section>
